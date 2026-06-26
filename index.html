@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog — 19 Items</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        header p { opacity: 0.9; font-size: 1.1rem; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1rem; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--border);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .card-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+        }
+        .card-body { padding: 1.25rem; }
+        .card-brand {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+        .card-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .card-sku {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-family: monospace;
+            background: var(--bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        .badge-instock { background: #dcfce7; color: #166534; }
+        .badge-category { background: #eff6ff; color: var(--primary); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+        }
+        .modal-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 1rem;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .modal-close:hover { background: white; }
+        .modal-body { padding: 2rem; }
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+        .modal-brand {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .modal-desc {
+            color: var(--text-light);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .spec-item {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .spec-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+        .spec-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .modal-gallery {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .modal-gallery img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .modal-gallery img:hover { border-color: var(--primary); }
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        .modal-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--border); }
+
+        .search-bar {
+            max-width: 500px;
+            margin: 0 auto 2rem;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            background: var(--card);
+            box-shadow: var(--shadow);
+        }
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .stats {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📦 Product Catalog</h1>
+        <p>19 curated tech & creative products</p>
+    </header>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search products by name, brand, or category...">
+        </div>
+        <div class="stats" id="stats">Showing all 19 products</div>
+
+        <div class="grid" id="productGrid"></div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <img id="modalMainImage" src="" alt="">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-brand" id="modalBrand"></div>
+                <div class="modal-title" id="modalTitle"></div>
+                <p class="modal-desc" id="modalDesc"></p>
+
+                <div class="modal-gallery" id="modalGallery"></div>
+
+                <div class="specs-grid" id="modalSpecs"></div>
+
+                <div class="modal-footer">
+                    <div class="modal-price" id="modalPrice"></div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                        <button class="btn btn-primary">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product data embedded from JSON-LD
+        const products = [
+            {"name":"DJI Neo Drone","brand":"DJI","sku":"DJI-NEO-001","price":199,"currency":"USD","category":"Drones & Aerial Imaging","color":"Grey","material":"ABS Plastic, Carbon Fiber","weight":135,"length":13,"width":15.7,"height":4.8,"description":"Compact and lightweight drone perfect for beginners and content creators. Features intelligent flight modes, 4K video capture, and extended battery life for immersive aerial photography.","images":["https://kimi-web-img.moonshot.cn/img/www-cdn.djiits.com/7dcf57128648f1d8f31b861bf729bdd83cb8b190.jpg","https://kimi-web-img.moonshot.cn/img/stormsend1.djicdn.com/1abc71d588a128792ed54da773988e0ff1832b3b.png","https://picsum.photos/seed/dji-neo-drone-03/800/600"]},
+            {"name":"V8 Microphone","brand":"Generic","sku":"MIC-V8-001","price":45.99,"currency":"USD","category":"Audio Equipment","color":"Black","material":"Metal Alloy, Foam","weight":320,"length":16,"width":5,"height":5,"description":"Professional condenser microphone with cardioid polar pattern, ideal for podcasting, streaming, and studio recording. Features USB connectivity and built-in pop filter.","images":["https://kimi-web-img.moonshot.cn/img/www.robeezelectronics.com/f08451caba13140d0b6e76c5101ff02e2a7baf31.jpg","https://picsum.photos/seed/v8-microphone-02/800/600"]},
+            {"name":"Hub OTG Type-C","brand":"Generic","sku":"HUB-OTG-C-001","price":18.5,"currency":"USD","category":"Computer Accessories","color":"Silver","material":"Aluminum Alloy","weight":45,"length":8.5,"width":2.5,"height":1.2,"description":"Multi-port USB OTG hub with Type-C connector. Expands a single USB-C port into multiple USB-A ports for connecting peripherals, flash drives, and accessories.","images":["https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/0f7474f18e0c3362cbc78d8f9e7fe10d00359ee0.jpg","https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/97c3106b5d076dade6948900f5ae9e669222a934.jpg"]},
+            {"name":"GoPro 5K USB","brand":"GoPro","sku":"GPRO-5K-USB-001","price":24.99,"currency":"USD","category":"Camera Accessories","color":"Black","material":"PVC, Copper","weight":85,"length":15,"width":3,"height":2,"description":"High-performance action camera cable and accessory kit for GoPro cameras supporting 5K video transfer. Includes high-speed USB-C cable optimized for rapid file transfers and charging.","images":["https://kimi-web-img.moonshot.cn/img/static-01.daraz.com.np/5bc3408f7e5d110874e43d0691e4239889347801.jpg"]},
+            {"name":"Dongle RCA Video","brand":"Generic","sku":"DONG-RCA-001","price":14.75,"currency":"USD","category":"Video Adapters","color":"White","material":"ABS Plastic","weight":30,"length":6,"width":3.5,"height":1.5,"description":"Compact RCA to digital video adapter dongle. Converts analog RCA composite video and audio signals to HDMI or USB output for modern displays and recording devices.","images":["https://kimi-web-img.moonshot.cn/img/i.ebayimg.com/fd10b0de7f4401a6620ed844771e650250f927ed.jpg"]},
+            {"name":"Type-C to HDMI","brand":"Generic","sku":"TC-HDMI-001","price":22,"currency":"USD","category":"Video Adapters","color":"Space Grey","material":"Aluminum Alloy","weight":25,"length":5.5,"width":2,"height":1,"description":"Premium USB Type-C to HDMI adapter supporting 4K@60Hz resolution. Plug-and-play connectivity for laptops, tablets, and smartphones to external monitors and projectors.","images":["https://kimi-web-img.moonshot.cn/img/ventiontech.com/5ba49bb22c3024e06917e38fdf70444f495190ab.jpg"]},
+            {"name":"Projecteur Portable 4K","brand":"Generic","sku":"PROJ-4K-001","price":299.99,"currency":"USD","category":"Projectors","color":"White","material":"ABS Plastic, Metal","weight":850,"length":15,"width":11,"height":5,"description":"Ultra-portable 4K mini projector with built-in battery, Wi-Fi, and Bluetooth. Delivers stunning 4K resolution up to 150 inches, perfect for home cinema, presentations, and outdoor movie nights.","images":["https://kimi-web-img.moonshot.cn/img/www.dtechdmi.com/dac403e8dbffa5092b787100971eec8a8a3ab878.jpg","https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/88a2ad0ef59da26b8cb61685cce6047aa8ee073c.jpg"]},
+            {"name":"Power Fast 2 Ports 70W","brand":"Generic","sku":"PWR-70W-001","price":39.99,"currency":"USD","category":"Chargers & Power","color":"White","material":"PC Fireproof, GaN","weight":120,"length":6,"width":3,"height":3,"description":"High-speed dual-port USB-C GaN charger delivering up to 70W total output. Features intelligent power distribution, compact design, and universal compatibility with laptops, phones, and tablets.","images":["https://kimi-web-img.moonshot.cn/img/ventiontech.com/2525a28ac78835800a727f889c56548b72444b40.jpg"]},
+            {"name":"DJI Hercules Instinct","brand":"DJI","sku":"DJI-HERC-001","price":449,"currency":"USD","category":"Drone Accessories","color":"Black","material":"Carbon Fiber, Aluminum","weight":210,"length":9,"width":6,"height":2.5,"description":"Advanced drone flight controller and stabilization system by DJI. Designed for professional cinematography drones, offering precision GPS tracking, obstacle avoidance, and intelligent flight planning.","images":["https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/857b994ce703ce2142e5a4c74399addc4770b1d6.jpg","https://kimi-web-img.moonshot.cn/img/www.bajaao.com/37dbda55c67d7f098915714788e76e4d68045fa6.jpg"]},
+            {"name":"Akai Mini (Gris - Console)","brand":"Akai Professional","sku":"AKAI-MINI-GRY-001","price":99,"currency":"USD","category":"Musical Instruments","color":"Grey","material":"Plastic, Rubber","weight":750,"length":31.8,"width":18.1,"height":4.1,"description":"Compact MIDI keyboard controller in sleek grey finish. Features 25 velocity-sensitive mini keys, 8 backlit MPC-style pads, and intuitive controls for music production and beat making.","images":["https://kimi-web-img.moonshot.cn/img/muzikercdn.com/135d0db4f90d56d2c0c59e907d74c321082d318f.jpg","https://kimi-web-img.moonshot.cn/img/media.guitarcenter.com/ea9601154e3b0fb3b03c3f8d269ef819ba451700.jpg"]},
+            {"name":"Imprimante Portable","brand":"Generic","sku":"IMPR-PORT-001","price":79.99,"currency":"USD","category":"Printers","color":"White","material":"ABS Plastic","weight":380,"length":12,"width":8,"height":4,"description":"Wireless portable thermal printer for on-the-go document and photo printing. Connects via Bluetooth to smartphones and laptops, supports multiple paper sizes, and features rechargeable battery.","images":["https://kimi-web-img.moonshot.cn/img/img.alicdn.com/a3b4997311abf6326f9fda96de84ade5af0d4bc3.jpg","https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/71ec8bf5e755ba9149d01cadf5c3d71c22ca6a3a.jpg"]},
+            {"name":"Acoustic Foam (Pack 24 P)","brand":"Generic","sku":"ACF-FOAM-24-001","price":34.99,"currency":"USD","category":"Studio Equipment","color":"Charcoal Grey","material":"Polyurethane Foam","weight":480,"length":30,"width":30,"height":5,"description":"Professional acoustic treatment foam panels, pack of 24 pieces. Wedge-style design reduces echo and reverberation for home studios, podcast rooms, and home theaters. Easy to install with adhesive backing.","images":["https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/e1cba495370cdaec08126b9472889356a5686c7d.jpg"]},
+            {"name":"Trépied Ring-LED (1 Meter)","brand":"Generic","sku":"TRIP-RLED-1M-001","price":55,"currency":"USD","category":"Lighting & Stands","color":"Black","material":"Aluminum, ABS Plastic","weight":620,"length":10,"width":10,"height":100,"description":"Versatile 1-meter tripod stand with integrated 10-inch ring LED light. Adjustable height and color temperature, perfect for TikTok, YouTube, Zoom calls, makeup tutorials, and product photography.","images":["https://kimi-web-img.moonshot.cn/img/image.made-in-china.com/bd32ba83598620ff6f44ce15a76e496693f77c0f.webp"]},
+            {"name":"Meta Wayfarer Alternative","brand":"Meta","sku":"META-WAYF-001","price":299,"currency":"USD","category":"Smart Glasses","color":"Shiny Black","material":"Acetate, Titanium","weight":49,"length":14.5,"width":14,"height":4.5,"description":"Smart glasses combining iconic Wayfarer-style design with built-in cameras, open-ear audio, and voice assistant integration. Capture photos and videos hands-free, listen to music, and take calls while staying present in the moment.","images":["https://kimi-web-img.moonshot.cn/img/cdn11.bigcommerce.com/af64eac9d54205e893249c2b0cbba4e35bdfc98e.png","https://kimi-web-img.moonshot.cn/img/pretavoir.us/0310bab611de9382874af54a1a2cad422db99bee.jpg"]},
+            {"name":"AT2020 Microphone","brand":"Audio-Technica","sku":"AT2020-MIC-001","price":99,"currency":"USD","category":"Audio Equipment","color":"Black","material":"Metal Alloy","weight":345,"length":16.2,"width":5.2,"height":5.2,"description":"Industry-standard side-address condenser microphone offering wide dynamic range and excellent transient response. Ideal for project and home studio applications, podcasting, voiceover, and instrument recording with XLR connectivity.","images":["https://kimi-web-img.moonshot.cn/img/www.audio-technica.com/b1f7b02c794873a0ba95620383c4a712f0d6b813.png","https://kimi-web-img.moonshot.cn/img/cdn11.bigcommerce.com/985661f5bf5a68035152a061a9cfa7b0787159ee.jpg"]},
+            {"name":"Arturia MiniLab 3","brand":"Arturia","sku":"ART-MINILAB3-001","price":109,"currency":"USD","category":"Musical Instruments","color":"White","material":"Plastic, Metal","weight":680,"length":33.5,"width":18.5,"height":4,"description":"Compact 25-key universal MIDI controller with velocity-sensitive keys, 8 RGB backlit pads, and 8 rotary encoders. Includes premium software bundle with Analog Lab Intro, Ableton Live Lite, and Native Instruments instruments.","images":["https://kimi-web-img.moonshot.cn/img/i.ytimg.com/1d749c0d0d195393bac123eac9152b1c2bf35019.jpg"]},
+            {"name":"Novation Mini MK3","brand":"Novation","sku":"NOV-LAUNCHMINI3-001","price":109.99,"currency":"USD","category":"Musical Instruments","color":"Black","material":"Plastic, Rubber","weight":610,"length":33,"width":17,"height":4,"description":"Ultra-portable 25-mini-key MIDI keyboard with 16 velocity-sensitive RGB pads, 8 knobs, and dedicated transport controls. Deep integration with Ableton Live and major DAWs for seamless music production and live performance.","images":["https://kimi-web-img.moonshot.cn/img/cdn11.bigcommerce.com/9a466abb01a4e8666d691f74d520b44b6a639da6.png","https://kimi-web-img.moonshot.cn/img/cdn11.bigcommerce.com/47b1697a4215b406667168d801d19d545fd6f5f8.jpg"]},
+            {"name":"Argon Speakers Mini","brand":"Argon Audio","sku":"ARG-MINI-001","price":149,"currency":"USD","category":"Audio Equipment","color":"Matte Black","material":"MDF, Fabric","weight":2400,"length":13.5,"width":9,"height":14,"description":"Compact desktop speakers delivering rich, detailed sound in a minimal footprint. Features USB-C connectivity, built-in DAC, and premium drivers for an immersive listening experience in home offices and studios.","images":["https://kimi-web-img.moonshot.cn/img/argonaudio.com/b4194b0c70d6b69ebfce4d2634fbb5b4c5671861.jpg"]},
+            {"name":"M-Track Duo + Cables","brand":"M-Audio","sku":"MTR-DUO-CBL-001","price":79,"currency":"USD","category":"Audio Interfaces","color":"Black","material":"Metal, Rubber","weight":520,"length":15.5,"width":10,"height":4.5,"description":"2-channel USB audio interface with Crystal preamps, phantom power, and direct monitoring. Bundle includes essential XLR and instrument cables for immediate home recording setup with guitars, microphones, and keyboards.","images":["https://kimi-web-img.moonshot.cn/img/www.stars-music.com/8eb042c0f3f154230bb8e6aaea02017e8dcbd351.jpg","https://kimi-web-img.moonshot.cn/img/theeramusic.com/6f58bb35eee05072b4c1c451855c53b998ad5c72.jpg"]}
+        ];
+
+        function renderProducts(filter = '') {
+            const grid = document.getElementById('productGrid');
+            const stats = document.getElementById('stats');
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p =>
+                p.name.toLowerCase().includes(filter.toLowerCase()) ||
+                p.brand.toLowerCase().includes(filter.toLowerCase()) ||
+                p.category.toLowerCase().includes(filter.toLowerCase()) ||
+                p.sku.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            stats.textContent = filter
+                ? `Showing ${filtered.length} of ${products.length} products`
+                : `Showing all ${products.length} products`;
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openModal(p);
+                card.innerHTML = `
+                    <img class="card-image" src="${p.images[0]}" alt="${p.name}" loading="lazy"
+                         onerror="this.src='https://picsum.photos/seed/${p.sku}/800/600'">
+                    <div class="card-body">
+                        <div class="card-brand">${p.brand}</div>
+                        <div class="card-title">${p.name}</div>
+                        <span class="badge badge-category">${p.category}</span>
+                        <div class="card-meta">
+                            <span class="card-price">$${p.price.toFixed(2)}</span>
+                            <span class="card-sku">${p.sku}</span>
+                        </div>
+                        <span class="badge badge-instock">In Stock</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(p) {
+            document.getElementById('modalBrand').textContent = p.brand;
+            document.getElementById('modalTitle').textContent = p.name;
+            document.getElementById('modalDesc').textContent = p.description;
+            document.getElementById('modalPrice').textContent = `$${p.price.toFixed(2)} ${p.currency}`;
+            document.getElementById('modalMainImage').src = p.images[0];
+
+            // Gallery
+            const gallery = document.getElementById('modalGallery');
+            gallery.innerHTML = '';
+            p.images.forEach((img, i) => {
+                const thumb = document.createElement('img');
+                thumb.src = img;
+                thumb.onclick = () => document.getElementById('modalMainImage').src = img;
+                gallery.appendChild(thumb);
+            });
+
+            // Specs
+            const specs = document.getElementById('modalSpecs');
+            specs.innerHTML = `
+                <div class="spec-item"><div class="spec-label">SKU</div><div class="spec-value">${p.sku}</div></div>
+                <div class="spec-item"><div class="spec-label">Category</div><div class="spec-value">${p.category}</div></div>
+                <div class="spec-item"><div class="spec-label">Color</div><div class="spec-value">${p.color}</div></div>
+                <div class="spec-item"><div class="spec-label">Material</div><div class="spec-value">${p.material}</div></div>
+                <div class="spec-item"><div class="spec-label">Weight</div><div class="spec-value">${p.weight} g</div></div>
+                <div class="spec-item"><div class="spec-label">Dimensions</div><div class="spec-value">${p.length}×${p.width}×${p.height} cm</div></div>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderProducts(e.target.value);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        renderProducts();
+    </script>
+</body>
+</html>
